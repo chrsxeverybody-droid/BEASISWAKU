@@ -138,3 +138,54 @@ document.getElementById('form-admin-login').addEventListener('submit', async fun
     navigate('adm-dashboard');
     showToast(`Selamat datang Admin, ${adm.nama}.`);
 });
+
+// MAHASISWA D TAHAP 1
+async function handleRegisterSubmit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const payload = {
+        nama: form.nama.value.trim(),
+        nim: form.nim.value.trim(),
+        prodi: form.prodi.value.trim(),
+        password: form.password.value,
+    };
+    const res = await api('/daftar', { method: 'POST', body: JSON.stringify(payload) });
+    currentUser = res.user;
+    updateNavbarAuth();
+    navigate('student-dashboard');
+}
+
+async function handleLoginSubmit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const payload = {
+        identifier: form.identifier.value.trim(),
+        password: form.password.value,
+    };
+    const res = await api('/login', { method: 'POST', body: JSON.stringify(payload) });
+    currentUser = res.user;
+    updateNavbarAuth();
+    navigate('student-dashboard');
+}
+
+async function handleAdminLoginSubmit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const payload = {
+        nama: form.nama.value.trim(),
+        nim: form.nim.value.trim(),
+        password: form.password.value,
+    };
+    const res = await api('/login-admin', { method: 'POST', body: JSON.stringify(payload) });
+    currentUser = res.user;
+    await muatData();
+    navigate('admin-dashboard');
+}
+
+async function logout() {
+    await api('/logout', { method: 'POST' });
+    currentUser = null;
+    activityLogs = [];
+    updateNavbarAuth();
+    navigate('public-home');
+}

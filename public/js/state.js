@@ -62,3 +62,52 @@ const ALL_PAGES = [
     'mhs-dashboard', 'mhs-pendaftaran', 'mhs-riwayat',
     'adm-dashboard', 'adm-beasiswa', 'adm-pengajuan'
 ];
+
+// MAHASISWA D TAHAP 1
+function esc(val) {
+    return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+async function api(url, options = {}) {
+    const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    const isFormData = options.body instanceof FormData;
+
+    const headers = {
+        'Accept': 'application/json',
+        'X-CSRF-TOKEN': token,
+        ...(options.headers || {}),
+    };
+
+    if (!isFormData && options.body && !headers['Content-Type']) {
+        headers['Content-Type'] = 'application/json';
+    }
+
+    const res = await fetch(url, {
+        credentials: 'same-origin',
+        ...options,
+        headers,
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+        const err = new Error(data.message || 'Permintaan gagal diproses.');
+        err.status = res.status;
+        err.data = data;
+        throw err;
+    }
+    return data;
+}
+
+async function muatData() {
+    const data = await api('/data');
+    currentUser = data.user || null;
+    if (Array.isArray(data.logs)) {
+        activityLogs = data.logs;
+    }
+    updateNavbarAuth();
+}
