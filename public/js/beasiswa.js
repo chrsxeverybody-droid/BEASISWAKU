@@ -3,14 +3,14 @@ function cardTemplate(b) {
         <div class="tilt-card bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between" onmousemove="handleTilt(event, this)" onmouseleave="resetTilt(this)">
             <div>
                 <div class="flex items-center justify-between gap-2 mb-4">
-                    <span class="px-3 py-1 rounded-full bg-crimson-soft text-crimson text-[11px] font-extrabold uppercase tracking-wider">${b.kategori}</span>
-                    <span class="text-[11px] font-semibold text-slate-400">Batas: ${b.deadline}</span>
+                    <span class="px-3 py-1 rounded-full bg-crimson-soft text-crimson text-[11px] font-extrabold uppercase tracking-wider">${esc(b.kategori)}</span>
+                    <span class="text-[11px] font-semibold text-slate-400">Batas: ${esc(b.deadline)}</span>
                 </div>
-                <h3 class="font-heading font-extrabold text-lg text-navy leading-snug mb-2">${b.nama}</h3>
-                <p class="text-sm text-slate-600 leading-relaxed mb-5 line-clamp-3">${b.deskripsi}</p>
+                <h3 class="font-heading font-extrabold text-lg text-navy leading-snug mb-2">${esc(b.nama)}</h3>
+                <p class="text-sm text-slate-600 leading-relaxed mb-5 line-clamp-3">${esc(b.deskripsi)}</p>
             </div>
             <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                <span class="text-xs font-semibold text-slate-500 truncate">${b.sumber}</span>
+                <span class="text-xs font-semibold text-slate-500 truncate">${esc(b.sumber)}</span>
                 <button onclick="openDetailModal(${b.id})" class="shrink-0 inline-flex items-center gap-1 text-xs font-extrabold text-crimson hover:text-crimson-dark">
                     <span>Detail</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
@@ -85,10 +85,10 @@ function openDetailModal(id) {
 function renderAdminBeasiswaTable() {
     document.getElementById('adm-crud-tbody').innerHTML = beasiswaList.map(b => `
         <tr class="hover:bg-slate-50/70">
-            <td class="py-4 px-5 font-bold text-navy">${b.nama}</td>
-            <td class="py-4 px-5"><span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">${b.kategori}</span></td>
-            <td class="py-4 px-5 text-xs text-slate-500">${b.deadline}</td>
-            <td class="py-4 px-5 text-xs text-slate-600">${b.sumber}</td>
+            <td class="py-4 px-5 font-bold text-navy">${esc(b.nama)}</td>
+            <td class="py-4 px-5"><span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">${esc(b.kategori)}</span></td>
+            <td class="py-4 px-5 text-xs text-slate-500">${esc(b.deadline)}</td>
+            <td class="py-4 px-5 text-xs text-slate-600">${esc(b.sumber)}</td>
             <td class="py-4 px-5 text-right space-x-1.5">
                 <button onclick="openBeasiswaFormModal(${b.id})" class="px-3 py-1.5 rounded-lg bg-slate-100 text-navy text-xs font-bold hover:bg-slate-200">Edit</button>
                 <button onclick="deleteBeasiswa(${b.id})" class="px-3 py-1.5 rounded-lg bg-rose-50 text-crimson text-xs font-bold hover:bg-crimson hover:text-white">Hapus</button>
@@ -118,38 +118,26 @@ function openBeasiswaFormModal(id = null) {
     m.classList.remove('hidden'); m.classList.add('flex');
 }
 
-document.getElementById('form-beasiswa-crud').addEventListener('submit', function(e) {
+document.getElementById('form-beasiswa-crud').addEventListener('submit', async function (e) {
     e.preventDefault();
-    const idVal = document.getElementById('bform-id').value;
-    const payload = {
-        id: idVal ? Number(idVal) : Date.now(),
-        nama: document.getElementById('bform-nama').value.trim(),
-        kategori: document.getElementById('bform-kategori').value,
-        deadline: document.getElementById('bform-deadline').value,
-        sumber: document.getElementById('bform-sumber').value.trim(),
-        deskripsi: document.getElementById('bform-deskripsi').value.trim(),
-        persyaratan: document.getElementById('bform-persyaratan').value.trim(),
-        dokumen: document.getElementById('bform-dokumen').value.trim()
-    };
-    if (idVal) {
-        const idx = beasiswaList.findIndex(b => b.id === Number(idVal));
-        if (idx !== -1) beasiswaList[idx] = payload;
-        addLog(`Admin memperbarui beasiswa: ${payload.nama}`);
-    } else {
-        beasiswaList.unshift(payload);
-        addLog(`Admin menambahkan beasiswa baru: ${payload.nama}`);
-    }
-    saveState();
-    closeModal('modal-beasiswa-form');
-    renderAdminBeasiswaTable();
-    showToast('Data beasiswa berhasil disimpan.');
+    const v = k => document.getElementById('bform-' + k).value.trim();
+    const id = v('id');
+    const body = {};
+    ['nama', 'kategori', 'deadline', 'sumber', 'deskripsi', 'persyaratan', 'dokumen'].forEach(k => body[k] = v(k));
+    try {
+        await api(id ? `/beasiswa/${id}` : '/beasiswa', { method: id ? 'PUT' : 'POST', body: JSON.stringify(body) });
+        await muatData();
+        closeModal('modal-beasiswa-form');
+        renderAdminBeasiswaTable();
+        showToast('Data beasiswa berhasil disimpan.');
+    } catch (err) { showToast(err.message); }
 });
 
-function deleteBeasiswa(id) {
-    const b = beasiswaList.find(i => i.id === id);
-    beasiswaList = beasiswaList.filter(i => i.id !== id);
-    addLog(`Admin menghapus beasiswa: ${b ? b.nama : ''}`);
-    saveState();
-    renderAdminBeasiswaTable();
-    showToast('Beasiswa telah dihapus.');
+async function deleteBeasiswa(id) {
+    try {
+        await api(`/beasiswa/${id}`, { method: 'DELETE' });
+        await muatData();
+        renderAdminBeasiswaTable();
+        showToast('Beasiswa telah dihapus.');
+    } catch (err) { showToast(err.message); }
 }

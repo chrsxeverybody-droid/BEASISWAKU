@@ -126,6 +126,7 @@ setTimeout(hidePreloader, 2500);
 window.addEventListener('load', async () => {
     try {
         if (typeof initAdminHashes === 'function') await initAdminHashes();
+        await muatData();   
         if (typeof updateNavbarAuth === 'function') updateNavbarAuth();
         if (typeof renderHomePreview === 'function') renderHomePreview();
         initHeroParticles();

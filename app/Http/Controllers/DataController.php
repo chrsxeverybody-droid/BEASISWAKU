@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\Beasiswa;
 use Illuminate\Http\Request;
 
 class DataController extends Controller
@@ -23,9 +24,12 @@ class DataController extends Controller
                 ->values();
         }
 
+        $beasiswa = Beasiswa::orderBy('urutan')->get()->map->keUi();
+
         return response()->json([
             'user' => $user,
             'logs' => $logs,
+            'beasiswa' => $beasiswa,
         ]);
     }
 }

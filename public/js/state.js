@@ -109,5 +109,8 @@ async function muatData() {
     if (Array.isArray(data.logs)) {
         activityLogs = data.logs;
     }
+    if (Array. isArray(data. beasiswa)) {
+        beasiswaList = data. beasiswa;
+    }
     updateNavbarAuth();
 }

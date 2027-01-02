@@ -100,43 +100,20 @@ document.getElementById('form-mhs-login').addEventListener('submit', function(e)
     showToast(`Berhasil login sebagai ${user.nama}.`);
 });
 
-document.getElementById('form-admin-login').addEventListener('submit', async function(e) {
+document.getElementById('form-admin-login').addEventListener('submit', async function (e) {
     e.preventDefault();
     const err = document.getElementById('admin-auth-error');
-    const now = Date.now();
-    if (now < adminLockUntil) {
-        const sec = Math.ceil((adminLockUntil - now) / 1000);
-        err.textContent = `Terlalu banyak percobaan gagal. Silakan tunggu ${sec} detik.`;
+    const val = id => document.getElementById(id).value.trim();
+    try {
+        await api('/login-admin', {
+            method: 'POST',
+            body: JSON.stringify({ nama: val('adm-login-name'), nim: val('adm-login-nim'), password: val('adm-login-pw') })
+        });
+        location.reload();
+    } catch (e) {
+        err.textContent = e.message;
         err.classList.remove('hidden');
-        return;
     }
-    const nama = document.getElementById('adm-login-name').value.trim();
-    const nim = document.getElementById('adm-login-nim').value.trim();
-    const pw = document.getElementById('adm-login-pw').value;
-    const adm = VERIFIED_ADMINS.find(a => a.nim === nim && a.nama.toLowerCase() === nama.toLowerCase());
-    if (!adm) {
-        adminFailCount++;
-        if (adminFailCount >= 3) { adminLockUntil = Date.now() + 15000; adminFailCount = 0; }
-        err.textContent = 'Nama atau NIM Admin tidak terverifikasi!';
-        err.classList.remove('hidden');
-        return;
-    }
-    const h = await sha256Hex(pw);
-    if (h !== adminHashMap[adm.nim]) {
-        adminFailCount++;
-        if (adminFailCount >= 3) { adminLockUntil = Date.now() + 15000; adminFailCount = 0; }
-        err.textContent = 'Password Admin yang Anda masukkan salah!';
-        err.classList.remove('hidden');
-        return;
-    }
-    adminFailCount = 0;
-    currentUser = { nama: adm.nama, nim: adm.nim, role: 'admin' };
-    saveState();
-    updateNavbarAuth();
-    closeModal('modal-auth-admin');
-    this.reset();
-    navigate('adm-dashboard');
-    showToast(`Selamat datang Admin, ${adm.nama}.`);
 });
 
 // MAHASISWA D TAHAP 1
