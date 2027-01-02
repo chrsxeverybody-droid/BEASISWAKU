@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+<<<<<<< HEAD
 use App\Models\ActivityLog;
+=======
+>>>>>>> 7456cc00937cf03bea695617238ff9de13696a41
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,8 +34,13 @@ class AuthController extends Controller
         }
 
         $user = User::create([
+<<<<<<< HEAD
             'nama' => $data['nama'],
             'nim' => $data['nim'],
+=======
+            'nama' => trim($data['nama']),
+            'nim' => trim($data['nim']),
+>>>>>>> 7456cc00937cf03bea695617238ff9de13696a41
             'prodi' => $data['prodi'],
             'password' => $data['password'],
             'role' => 'mahasiswa',
@@ -41,8 +49,11 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
+<<<<<<< HEAD
         ActivityLog::catat("Mahasiswa baru terdaftar: {$user->nama} ({$user->nim}).");
 
+=======
+>>>>>>> 7456cc00937cf03bea695617238ff9de13696a41
         return response()->json(['user' => $user], 201);
     }
 
@@ -53,6 +64,7 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
+<<<<<<< HEAD
         $identifier = mb_strtolower(trim($data['identifier']));
 
         $user = User::where('role', 'mahasiswa')
@@ -63,12 +75,28 @@ class AuthController extends Controller
             ->first();
 
         if (! $user) {
+=======
+        $id = mb_strtolower(trim($data['identifier']));
+
+        $user = User::where('role', 'mahasiswa')
+            ->where(function ($q) use ($id) {
+                $q->whereRaw('LOWER(nim) = ?', [$id])
+                    ->orWhereRaw('LOWER(nama) = ?', [$id]);
+            })
+            ->first();
+
+        if (!$user) {
+>>>>>>> 7456cc00937cf03bea695617238ff9de13696a41
             return response()->json([
                 'message' => 'NAMA/NIM belum terdaftar! Silakan daftar akun terlebih dahulu.',
             ], 401);
         }
 
+<<<<<<< HEAD
         if (! Hash::check($data['password'], $user->password)) {
+=======
+        if (!Hash::check($data['password'], $user->password)) {
+>>>>>>> 7456cc00937cf03bea695617238ff9de13696a41
             return response()->json([
                 'message' => 'Password yang Anda masukkan salah!',
             ], 401);
@@ -104,6 +132,7 @@ class AuthController extends Controller
             ->whereRaw('LOWER(nama) = ?', [mb_strtolower(trim($data['nama']))])
             ->first();
 
+<<<<<<< HEAD
         $registerFailure = function (string $message) use ($failKey, $lockKey) {
             $fails = (int) Cache::get($failKey, 0) + 1;
             if ($fails >= 3) {
@@ -122,6 +151,34 @@ class AuthController extends Controller
 
         if (! Hash::check($data['password'], $admin->password)) {
             return $registerFailure('Password Admin yang Anda masukkan salah!');
+=======
+        if (!$admin) {
+            $fails = (int) Cache::get($failKey, 0) + 1;
+            if ($fails >= 3) {
+                Cache::put($lockKey, now()->timestamp + 15, 15);
+                Cache::forget($failKey);
+            } else {
+                Cache::put($failKey, $fails, 60);
+            }
+
+            return response()->json([
+                'message' => 'Nama atau NIM Admin tidak terverifikasi!',
+            ], 401);
+        }
+
+        if (!Hash::check($data['password'], $admin->password)) {
+            $fails = (int) Cache::get($failKey, 0) + 1;
+            if ($fails >= 3) {
+                Cache::put($lockKey, now()->timestamp + 15, 15);
+                Cache::forget($failKey);
+            } else {
+                Cache::put($failKey, $fails, 60);
+            }
+
+            return response()->json([
+                'message' => 'Password Admin yang Anda masukkan salah!',
+            ], 401);
+>>>>>>> 7456cc00937cf03bea695617238ff9de13696a41
         }
 
         Cache::forget($failKey);
