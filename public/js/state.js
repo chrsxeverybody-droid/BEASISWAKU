@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 const VERIFIED_ADMINS = [
     { nama: 'Kaka Christiano Andromeda', nim: '108052500081', role: 'admin' },
     { nama: 'Muhammad Kurnia Sandy', nim: '108052500043', role: 'admin' },
@@ -67,15 +66,10 @@ const ALL_PAGES = [
 // MAHASISWA D TAHAP 1
 function esc(val) {
     return String(val ?? '')
-=======
-function esc(str) {
-    return String(str ?? '')
->>>>>>> 7456cc00937cf03bea695617238ff9de13696a41
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-<<<<<<< HEAD
         .replace(/'/g, '&#39;');
 }
 
@@ -105,27 +99,6 @@ async function api(url, options = {}) {
         err.status = res.status;
         err.data = data;
         throw err;
-=======
-        .replace(/'/g, '&#039;');
-}
-
-async function api(url, options = {}) {
-    const headers = Object.assign({
-        'Accept': 'application/json',
-        'X-Requested-With': 'XMLHttpRequest',
-        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
-    }, options.headers || {});
-
-    if (!(options.body instanceof FormData) && options.body && typeof options.body === 'object') {
-        headers['Content-Type'] = 'application/json';
-        options.body = JSON.stringify(options.body);
-    }
-
-    const res = await fetch(url, Object.assign({}, options, { headers }));
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-        throw new Error(data.message || 'Permintaan gagal diproses.');
->>>>>>> 7456cc00937cf03bea695617238ff9de13696a41
     }
     return data;
 }
@@ -135,6 +108,9 @@ async function muatData() {
     currentUser = data.user || null;
     if (Array.isArray(data.logs)) {
         activityLogs = data.logs;
+    }
+    if (Array. isArray(data. beasiswa)) {
+        beasiswaList = data. beasiswa;
     }
     updateNavbarAuth();
 }

@@ -1,23 +1,16 @@
 <?php
-namespace Database\Seeders;
-<<<<<<< HEAD
 
-=======
->>>>>>> 7456cc00937cf03bea695617238ff9de13696a41
+namespace Database\Seeders;
+
 use Illuminate\Database\Seeder;
+
 class DatabaseSeeder extends Seeder
 {
-<<<<<<< HEAD
     public function run(): void
     {
         $this->call([
             AdminSeeder::class,
+            BeasiswaSeeder ::class
         ]);
     }
-=======
-public function run(): void
-{
-$this->call([AdminSeeder::class]);
-}
->>>>>>> 7456cc00937cf03bea695617238ff9de13696a41
 }
