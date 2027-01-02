@@ -1,25 +1,23 @@
 <?php
-
 namespace Database\Seeders;
+<<<<<<< HEAD
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+=======
+>>>>>>> 7456cc00937cf03bea695617238ff9de13696a41
 use Illuminate\Database\Seeder;
-
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
+<<<<<<< HEAD
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            AdminSeeder::class,
         ]);
     }
+=======
+public function run(): void
+{
+$this->call([AdminSeeder::class]);
+}
+>>>>>>> 7456cc00937cf03bea695617238ff9de13696a41
 }

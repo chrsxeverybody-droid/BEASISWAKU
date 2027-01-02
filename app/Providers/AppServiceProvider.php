@@ -1,24 +1,15 @@
 <?php
 
-namespace App\Providers;
+namespace App\Models;
 
-use Illuminate\Support\ServiceProvider;
+use Illuminate\Database\Eloquent\Model;
 
-class AppServiceProvider extends ServiceProvider
+class ActivityLog extends Model
 {
-    /**
-     * Register any application services.
-     */
-    public function register(): void
-    {
-        //
-    }
+    protected $fillable = ['pesan'];
 
-    /**
-     * Bootstrap any application services.
-     */
-    public function boot(): void
+    public static function catat(string $pesan): void
     {
-        //
+        static::create(['pesan' => $pesan]);
     }
 }

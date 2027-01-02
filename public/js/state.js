@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 const VERIFIED_ADMINS = [
     { nama: 'Kaka Christiano Andromeda', nim: '108052500081', role: 'admin' },
     { nama: 'Muhammad Kurnia Sandy', nim: '108052500043', role: 'admin' },
@@ -62,3 +63,78 @@ const ALL_PAGES = [
     'mhs-dashboard', 'mhs-pendaftaran', 'mhs-riwayat',
     'adm-dashboard', 'adm-beasiswa', 'adm-pengajuan'
 ];
+
+// MAHASISWA D TAHAP 1
+function esc(val) {
+    return String(val ?? '')
+=======
+function esc(str) {
+    return String(str ?? '')
+>>>>>>> 7456cc00937cf03bea695617238ff9de13696a41
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+<<<<<<< HEAD
+        .replace(/'/g, '&#39;');
+}
+
+async function api(url, options = {}) {
+    const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    const isFormData = options.body instanceof FormData;
+
+    const headers = {
+        'Accept': 'application/json',
+        'X-CSRF-TOKEN': token,
+        ...(options.headers || {}),
+    };
+
+    if (!isFormData && options.body && !headers['Content-Type']) {
+        headers['Content-Type'] = 'application/json';
+    }
+
+    const res = await fetch(url, {
+        credentials: 'same-origin',
+        ...options,
+        headers,
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+        const err = new Error(data.message || 'Permintaan gagal diproses.');
+        err.status = res.status;
+        err.data = data;
+        throw err;
+=======
+        .replace(/'/g, '&#039;');
+}
+
+async function api(url, options = {}) {
+    const headers = Object.assign({
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
+    }, options.headers || {});
+
+    if (!(options.body instanceof FormData) && options.body && typeof options.body === 'object') {
+        headers['Content-Type'] = 'application/json';
+        options.body = JSON.stringify(options.body);
+    }
+
+    const res = await fetch(url, Object.assign({}, options, { headers }));
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+        throw new Error(data.message || 'Permintaan gagal diproses.');
+>>>>>>> 7456cc00937cf03bea695617238ff9de13696a41
+    }
+    return data;
+}
+
+async function muatData() {
+    const data = await api('/data');
+    currentUser = data.user || null;
+    if (Array.isArray(data.logs)) {
+        activityLogs = data.logs;
+    }
+    updateNavbarAuth();
+}
